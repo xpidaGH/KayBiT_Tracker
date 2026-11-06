@@ -1,16 +1,14 @@
 import React from 'react';
-import { 
-  Video, 
-  Clock, 
-  Users, 
+import {
+  Video,
+  Clock,
+  Users,
   Database,
-  ShieldAlert, 
-  Smartphone, 
-  CreditCard, 
-  Settings, 
-  Shield,
+  ShieldAlert,
+  Smartphone,
+  CreditCard,
+  Settings,
   Activity,
-  Lock,
   Camera
 } from 'lucide-react';
 import { NavigationTab } from '../types';
@@ -20,6 +18,8 @@ interface SidebarProps {
   onTabChange: (tab: NavigationTab) => void;
   unresolvedAlertsCount: number;
 }
+
+const DESKTOP_APP_ICON = '/src/assets/images/kbt_desktop_app_icon_1793931291362.jpg';
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
@@ -32,6 +32,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Live Matrix Feed',
       icon: Video,
       description: 'Flask local video & recognition loop'
+    },
+    {
+      id: 'biometric-health' as NavigationTab,
+      label: 'Biometric Health',
+      icon: Activity,
+      description: 'D3 match confidence & drift analytics'
     },
     {
       id: 'kiosk' as NavigationTab,
@@ -79,28 +85,32 @@ export const Sidebar: React.FC<SidebarProps> = ({
   ];
 
   return (
-    <aside className="w-full lg:w-72 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0 text-slate-300 min-h-screen">
-      {/* Brand & App Title Header */}
-      <div className="p-4 border-b border-slate-800 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-emerald-500 p-0.5 shadow-lg shadow-cyan-950 flex items-center justify-center shrink-0">
-          <div className="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
-            <Shield className="w-5 h-5 text-cyan-400" />
-          </div>
+    <aside className="w-full lg:w-72 theme-surface border-r theme-border flex flex-col shrink-0 lg:min-h-screen">
+      {/* Brand & Desktop App Icon Header */}
+      <div className="p-4 border-b theme-border flex items-center gap-3">
+        <div className="w-10 h-10 bg-zinc-950 p-1.5 mask-squircle flex items-center justify-center shrink-0 border border-lime-400/25">
+          <img
+            src={DESKTOP_APP_ICON}
+            alt="KayBiT_Tracker Desktop Application Icon"
+            referrerPolicy="no-referrer"
+            className="w-7 h-7 object-contain rounded"
+          />
         </div>
-        <div>
-          <div className="flex items-center gap-1.5">
-            <h2 className="font-extrabold text-white text-base tracking-wide">KayBiT_Tracker</h2>
-            <span className="text-[10px] bg-cyan-500/20 text-cyan-300 px-1.5 py-0.5 rounded border border-cyan-500/30 font-semibold uppercase">
-              v2.4
-            </span>
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h2 className="font-extrabold theme-text-primary text-base tracking-wide truncate">
+              KayBiT_Tracker
+            </h2>
           </div>
-          <p className="text-xs text-slate-400 leading-tight">Biometric Surveillance & Clock</p>
+          <p className="text-xs theme-text-muted leading-tight truncate">
+            Biometric Surveillance &amp; Clock
+          </p>
         </div>
       </div>
 
       {/* Navigation Links */}
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        <div className="px-3 py-1.5 text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+        <div className="px-3 py-1.5 text-[11px] font-semibold tracking-wider theme-text-muted">
           Core Operations
         </div>
 
@@ -110,30 +120,35 @@ export const Sidebar: React.FC<SidebarProps> = ({
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => onTabChange(item.id)}
-              className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-xl transition-all text-left cursor-pointer group ${
+              className={`w-full flex items-start gap-3 px-3 py-2.5 theme-btn transition-all text-left cursor-pointer group border ${
                 isActive
-                  ? 'bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-medium shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60 border border-transparent'
+                  ? 'theme-accent-soft font-medium shadow-sm'
+                  : 'theme-text-secondary border-transparent hover:bg-[var(--bg-surface-elevated)]'
               }`}
             >
               <Icon
                 className={`w-5 h-5 mt-0.5 shrink-0 transition-colors ${
-                  isActive ? 'text-cyan-400' : 'text-slate-400 group-hover:text-slate-200'
+                  isActive ? 'theme-accent-text' : 'theme-text-muted group-hover:theme-text-primary'
                 }`}
               />
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
-                  <span className={`text-sm font-semibold truncate ${isActive ? 'text-cyan-200' : 'text-slate-200'}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-sm font-semibold truncate ${
+                      isActive ? 'theme-accent-text' : 'theme-text-primary'
+                    }`}
+                  >
                     {item.label}
                   </span>
                   {item.badge && (
-                    <span className="ml-2 bg-red-500/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+                    <span className="ml-1 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums">
                       {item.badge}
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-400 truncate mt-0.5">{item.description}</p>
+                <p className="text-[11px] theme-text-muted truncate mt-0.5">{item.description}</p>
               </div>
             </button>
           );
@@ -141,23 +156,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       {/* Hardware & Offline Engine Status Card */}
-      <div className="p-3 border-t border-slate-800/80 bg-slate-950/60">
-        <div className="bg-slate-900/90 rounded-xl p-3 border border-slate-800 text-xs space-y-2">
-          <div className="flex items-center justify-between text-slate-300">
-            <span className="font-semibold text-slate-200 flex items-center gap-1.5">
-              <Camera className="w-3.5 h-3.5 text-emerald-400" />
+      <div className="p-3 border-t theme-border">
+        <div className="theme-surface-elevated theme-btn p-3 border theme-border text-xs space-y-2">
+          <div className="flex items-center justify-between theme-text-primary">
+            <span className="font-semibold flex items-center gap-1.5">
+              <Camera className="w-3.5 h-3.5 text-emerald-500" />
               Covert Service
             </span>
-            <span className="text-[10px] bg-emerald-500/20 text-emerald-300 px-1.5 py-0.5 rounded font-mono">
-              ARM / x86
-            </span>
+            <span className="text-[11px] font-mono theme-accent-text">ARM / x86</span>
           </div>
-          <p className="text-[11px] text-slate-400 leading-normal">
+          <p className="text-[11px] theme-text-muted leading-normal">
             Direct camera hardware hook enabled without visual viewfinder.
           </p>
-          <div className="pt-1 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400 font-mono">
-            <span>RAM Lock: <strong className="text-emerald-400">Locked</strong></span>
-            <span>SMS Alert: <strong className="text-cyan-400">Ready</strong></span>
+          <div className="pt-1.5 border-t theme-border flex items-center justify-between text-[11px] theme-text-muted font-mono">
+            <span>
+              RAM Lock: <strong className="text-emerald-500">Locked</strong>
+            </span>
+            <span>
+              SMS Alert: <strong className="theme-accent-text">Ready</strong>
+            </span>
           </div>
         </div>
       </div>

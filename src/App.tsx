@@ -1,15 +1,24 @@
-import React, { useState } from 'react';
-import { NavigationTab, Member, AttendanceLog, SecurityAlert, DeviceStatus, ExpenseRequest } from './types';
-import { 
-  INITIAL_MEMBERS, 
-  INITIAL_ATTENDANCE_LOGS, 
-  INITIAL_SECURITY_ALERTS, 
-  INITIAL_DEVICES, 
-  INITIAL_EXPENSES 
+import React, { useState, useEffect } from 'react';
+import {
+  NavigationTab,
+  ThemeId,
+  Member,
+  AttendanceLog,
+  SecurityAlert,
+  DeviceStatus,
+  ExpenseRequest
+} from './types';
+import {
+  INITIAL_MEMBERS,
+  INITIAL_ATTENDANCE_LOGS,
+  INITIAL_SECURITY_ALERTS,
+  INITIAL_DEVICES,
+  INITIAL_EXPENSES
 } from './data/mockData';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { LiveMatrixView } from './components/LiveMatrixView';
+import { BiometricHealthView } from './components/BiometricHealthView';
 import { KioskClockView } from './components/KioskClockView';
 import { MembersView } from './components/MembersView';
 import { SqliteDbView } from './components/SqliteDbView';
@@ -17,9 +26,35 @@ import { SecurityAlertsView } from './components/SecurityAlertsView';
 import { DevicesView } from './components/DevicesView';
 import { ExpenseView } from './components/ExpenseView';
 import { SettingsView } from './components/SettingsView';
+import { ThemeSettingsModal } from './components/ThemeSettingsModal';
+
+const THEME_STORAGE_KEY = 'kaybit_theme';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavigationTab>('live-matrix');
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    try {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) as ThemeId | null;
+      return saved || 'elegant-dark';
+    } catch {
+      return 'elegant-dark';
+    }
+  });
+  const [isThemeModalOpen, setIsThemeModalOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [theme]);
+
+  const handleSelectTheme = (nextTheme: ThemeId) => {
+    setTheme(nextTheme);
+    setIsThemeModalOpen(false);
+  };
 
   // Application Global State
   const [members, setMembers] = useState<Member[]>(INITIAL_MEMBERS);
@@ -31,6 +66,7 @@ export default function App() {
   // Tab Title Mapper
   const tabTitles: Record<NavigationTab, string> = {
     'live-matrix': 'Flask Webcam Matrix Stream & Real-time Matching',
+    'biometric-health': 'Biometric Health & Long-Term Drift Analytics',
     'kiosk': 'Biometric Work Hours Clock-In Kiosk',
     'members': 'Institutional Members & 128-d Vector Database',
     'sqlite-db': 'SQLite Vector Database Browser & BLOB Inspector',
@@ -46,7 +82,7 @@ export default function App() {
       ...newAlertData,
       id: `ALT-${Math.floor(1000 + Math.random() * 9000)}`
     };
-    setAlerts(prev => [alertItem, ...prev]);
+    setAlerts((prev) => [alertItem, ...prev]);
   };
 
   const handleClockIn = (newLogData: Omit<AttendanceLog, 'id'>) => {
@@ -54,15 +90,15 @@ export default function App() {
       ...newLogData,
       id: `ATT-${Math.floor(1000 + Math.random() * 9000)}`
     };
-    setAttendanceLogs(prev => [logItem, ...prev]);
+    setAttendanceLogs((prev) => [logItem, ...prev]);
   };
 
   const handleAddMember = (newMember: Member) => {
-    setMembers(prev => [newMember, ...prev]);
+    setMembers((prev) => [newMember, ...prev]);
   };
 
   const handleDeleteMember = (memberId: string) => {
-    setMembers(prev => prev.filter(m => m.id !== memberId));
+    setMembers((prev) => prev.filter((m) => m.id !== memberId));
   };
 
   const handleClearAlerts = () => {
@@ -70,18 +106,18 @@ export default function App() {
   };
 
   const handleSendTwilioTestSMS = () => {
-    // Add mock Twilio log to alerts
     const alertItem: SecurityAlert = {
       id: `ALT-${Math.floor(1000 + Math.random() * 9000)}`,
       timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
       eventType: 'motion_stop',
       severity: 'high',
       location: 'Perimeter West Workstation',
-      details: 'Twilio SMS Notification sent: motion_detected == True. Text dispatched to +1 (555) 019-2831.',
+      details:
+        'Twilio SMS Notification sent: motion_detected == True. Text dispatched to +1 (555) 019-2831.',
       notified: true,
       uploadedToCloud: true
     };
-    setAlerts(prev => [alertItem, ...prev]);
+    setAlerts((prev) => [alertItem, ...prev]);
   };
 
   const handleTriggerEmailPhoto = () => {
@@ -90,39 +126,45 @@ export default function App() {
       timestamp: new Date().toISOString().replace('T', ' ').substring(0, 19),
       eventType: 'unauthorized_app_access',
       severity: 'critical',
-      snapshotUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
+      snapshotUrl:
+        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
       location: 'Windows Field Workstation Alpha',
-      details: 'Covert Windows webcam snapshot taken (no camera light) and automatically emailed to institutional admins.',
+      details:
+        'Covert Windows webcam snapshot taken (no camera light) and automatically emailed to institutional admins.',
       notified: true,
       uploadedToCloud: true
     };
-    setAlerts(prev => [alertItem, ...prev]);
+    setAlerts((prev) => [alertItem, ...prev]);
   };
 
   const handleToggleBatteryLock = (deviceId: string) => {
-    setDevices(prev => prev.map(d => {
-      if (d.id === deviceId) {
-        return { ...d, batteryOptimizationLocked: !d.batteryOptimizationLocked };
-      }
-      return d;
-    }));
+    setDevices((prev) =>
+      prev.map((d) => {
+        if (d.id === deviceId) {
+          return { ...d, batteryOptimizationLocked: !d.batteryOptimizationLocked };
+        }
+        return d;
+      })
+    );
   };
 
   const handleVerifyExpense = (expenseId: string, confidence: number) => {
-    setExpenses(prev => prev.map(exp => {
-      if (exp.id === expenseId) {
-        return {
-          ...exp,
-          status: 'verified',
-          biometricMatchConfidence: confidence
-        };
-      }
-      return exp;
-    }));
+    setExpenses((prev) =>
+      prev.map((exp) => {
+        if (exp.id === expenseId) {
+          return {
+            ...exp,
+            status: 'verified',
+            biometricMatchConfidence: confidence
+          };
+        }
+        return exp;
+      })
+    );
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row antialiased font-sans selection:bg-cyan-500 selection:text-slate-950">
+    <div className="min-h-screen theme-canvas flex flex-col lg:flex-row antialiased selection:bg-[var(--accent-primary)] selection:text-white">
       {/* Sidebar Navigation */}
       <Sidebar
         activeTab={activeTab}
@@ -136,6 +178,7 @@ export default function App() {
           alertsCount={alerts.length}
           activeTabTitle={tabTitles[activeTab]}
           onOpenAlerts={() => setActiveTab('security')}
+          onOpenThemeSettings={() => setIsThemeModalOpen(true)}
           recentAlert={alerts[0]}
         />
 
@@ -146,6 +189,8 @@ export default function App() {
               onTriggerIntruderAlert={handleTriggerIntruderAlert}
             />
           )}
+
+          {activeTab === 'biometric-health' && <BiometricHealthView members={members} />}
 
           {activeTab === 'kiosk' && (
             <KioskClockView
@@ -194,11 +239,17 @@ export default function App() {
             />
           )}
 
-          {activeTab === 'settings' && (
-            <SettingsView />
-          )}
+          {activeTab === 'settings' && <SettingsView />}
         </main>
       </div>
+
+      {/* Theme Settings Modal */}
+      <ThemeSettingsModal
+        isOpen={isThemeModalOpen}
+        currentTheme={theme}
+        onSelectTheme={handleSelectTheme}
+        onClose={() => setIsThemeModalOpen(false)}
+      />
     </div>
   );
 }

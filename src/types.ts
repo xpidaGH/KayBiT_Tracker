@@ -1,5 +1,6 @@
 export type NavigationTab = 
   | 'live-matrix'
+  | 'biometric-health'
   | 'kiosk'
   | 'members'
   | 'sqlite-db'
@@ -7,6 +8,13 @@ export type NavigationTab =
   | 'devices'
   | 'expenses'
   | 'settings';
+
+export type ThemeId =
+  | 'editorial'
+  | 'technical'
+  | 'warm'
+  | 'elegant-dark'
+  | 'vibrant';
 
 export interface Member {
   id: string;
